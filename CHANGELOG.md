@@ -1,5 +1,10 @@
 # Change Log
 
+## 30.0.0
+
+* Breaking: Replaced `userId` with `tokenId` on `createSession` and `updateRecoveryOTP`; pass the token's `$id`
+* Updated: Token creation docs no longer say the response reveals an existing account's ID
+
 ## 29.5.0
 
 * Added: `videos` service to create, list, get, update and delete videos from files in Storage

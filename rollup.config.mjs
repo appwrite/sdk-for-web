@@ -47,19 +47,38 @@ const libs = [
         input: 'src/index.ts',
         external,
         plugins: [typescript({ outDir: 'dist' })],
-        output: [
-            {
-                format: 'cjs',
-                file: pkg.main,
-                esModule: false,
-                sourcemap: true,
-            },
-            {
-                format: 'es',
-                file: pkg.module,
-                sourcemap: true,
-            },
-        ],
+        output: {
+            format: 'cjs',
+            file: pkg.main,
+            esModule: false,
+            sourcemap: true,
+        },
+    },
+    // One output file per source module, so bundlers can drop the services,
+    // enums and helpers an app never imports. A single-file build defeats
+    // that: everything lands in one module, and a chunk that needs any of it
+    // carries all of it. `sideEffects: false` in package.json lets bundlers
+    // skip the unused modules without evaluating them.
+    {
+        input: 'src/index.ts',
+        external,
+        plugins: [typescript({ outDir: 'dist/esm' })],
+        output: {
+            format: 'es',
+            dir: 'dist/esm',
+            preserveModules: true,
+            preserveModulesRoot: 'src',
+            // The entry keeps the path that package.json already exports.
+            // Bundled helpers (tslib) live outside src, so they move to
+            // `vendor/` instead of a `node_modules` folder npm would skip.
+            entryFileNames: ({ name }) =>
+                name === 'index'
+                    ? 'sdk.js'
+                    : name.includes('node_modules/')
+                      ? `vendor/${name.split('/').pop()}.js`
+                      : '[name].js',
+            sourcemap: true,
+        },
     },
     iife(pkg.jsdelivr, { outDir: 'dist' }, 2015),
 ];

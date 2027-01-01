@@ -5163,6 +5163,9 @@ export class Account {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         apiPayload['project'] = this.client.config.project;
+        if (this.client.config.environment) {
+            apiPayload['environment'] = this.client.config.environment;
+        }
 
         for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
             uri.searchParams.append(key, value);
@@ -6410,6 +6413,9 @@ export class Account {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         apiPayload['project'] = this.client.config.project;
+        if (this.client.config.environment) {
+            apiPayload['environment'] = this.client.config.environment;
+        }
 
         for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
             uri.searchParams.append(key, value);

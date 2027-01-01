@@ -1,5 +1,10 @@
 # Change Log
 
+## 30.1.1
+
+* Fixed: `createOAuth2Session` and `createOAuth2Token` send the environment set on the client, so users sign in to that environment instead of the parent project
+* Fixed: Realtime `subscribe` no longer rejects when the socket errors while connecting; it reconnects and returns the subscription
+
 ## 30.1.0
 
 * Updated the ESM build so bundlers can omit unused SDK services and enums.

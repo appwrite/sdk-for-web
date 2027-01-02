@@ -1315,4 +1315,272 @@ export class Avatars {
 
         return uri.toString();
     }
+
+    /**
+     * Returns the photo of a team: the uploaded photo (see avatars.updateTeamPhoto), else the initials of the team name, else a built-in static placeholder.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {number} params.width - Output image width in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+     * @param {number} params.height - Output image height in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+     * @param {number} params.quality - Output image quality between 0 and 100. Defaults to 100.
+     * @param {string} params.output - Output image format. Defaults to 'png'.
+     * @throws {AppwriteException}
+     * @returns {string}
+     */
+    getTeamPhoto(params: {
+        teamId: string;
+        width?: number;
+        height?: number;
+        quality?: number;
+        output?: string;
+    }): string;
+    /**
+     * Returns the photo of a team: the uploaded photo (see avatars.updateTeamPhoto), else the initials of the team name, else a built-in static placeholder.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {number} width - Output image width in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+     * @param {number} height - Output image height in pixels. Pass an integer between 0 and 2000. Defaults to 256.
+     * @param {number} quality - Output image quality between 0 and 100. Defaults to 100.
+     * @param {string} output - Output image format. Defaults to 'png'.
+     * @throws {AppwriteException}
+     * @returns {string}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    getTeamPhoto(
+        teamId: string,
+        width?: number,
+        height?: number,
+        quality?: number,
+        output?: string,
+    ): string;
+    getTeamPhoto(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  width?: number;
+                  height?: number;
+                  quality?: number;
+                  output?: string;
+              }
+            | string,
+        ...rest: [number?, number?, number?, string?]
+    ): string {
+        let params: {
+            teamId: string;
+            width?: number;
+            height?: number;
+            quality?: number;
+            output?: string;
+        };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as {
+                teamId: string;
+                width?: number;
+                height?: number;
+                quality?: number;
+                output?: string;
+            };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                width: rest[0] as number,
+                height: rest[1] as number,
+                quality: rest[2] as number,
+                output: rest[3] as string,
+            };
+        }
+
+        const teamId = params.teamId;
+        const width = params.width;
+        const height = params.height;
+        const quality = params.quality;
+        const output = params.output;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        const apiPath = '/avatars/teams/{teamId}/photo'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof width !== 'undefined') {
+            apiPayload['width'] = width;
+        }
+        if (typeof height !== 'undefined') {
+            apiPayload['height'] = height;
+        }
+        if (typeof quality !== 'undefined') {
+            apiPayload['quality'] = quality;
+        }
+        if (typeof output !== 'undefined') {
+            apiPayload['output'] = output;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        apiPayload['project'] = this.client.config.project;
+        apiPayload['environment'] = this.client.config.environment;
+        apiPayload['impersonateuserid'] = this.client.config.impersonateuserid;
+
+        for (const [key, value] of Object.entries(Client.flatten(apiPayload))) {
+            uri.searchParams.append(key, value);
+        }
+
+        return uri.toString();
+    }
+
+    /**
+     * Update the photo of a team. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @param {File} params.file - Binary image file of at most 5MB. Allowed file types are png, jpg, jpeg, and webp.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Team<Preferences>>}
+     */
+    updateTeamPhoto<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(params: {
+        teamId: string;
+        file: File;
+        onProgress?: (progress: UploadProgress) => void;
+    }): Promise<Models.Team<Preferences>>;
+    /**
+     * Update the photo of a team. Updating an already customized photo replaces it. The image must be at most 5MB and is sent in a single request.
+     *
+     * @param {string} teamId - Team ID.
+     * @param {File} file - Binary image file of at most 5MB. Allowed file types are png, jpg, jpeg, and webp.
+     * @throws {AppwriteException}
+     * @returns {Promise<Models.Team<Preferences>>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    updateTeamPhoto<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        teamId: string,
+        file: File,
+        onProgress?: (progress: UploadProgress) => void,
+    ): Promise<Models.Team<Preferences>>;
+    updateTeamPhoto<
+        Preferences extends Models.Preferences = Models.DefaultPreferences,
+    >(
+        paramsOrFirst:
+            | {
+                  teamId: string;
+                  file: File;
+                  onProgress?: (progress: UploadProgress) => void;
+              }
+            | string,
+        ...rest: [File?, ((progress: UploadProgress) => void)?]
+    ): Promise<Models.Team<Preferences>> {
+        let params: { teamId: string; file: File };
+        let onProgress: (progress: UploadProgress) => void;
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { teamId: string; file: File };
+            // A file passed first narrows to the file type here, so read onProgress off a plain record
+            onProgress = (paramsOrFirst as Record<string, unknown> | undefined)
+                ?.onProgress as (progress: UploadProgress) => void;
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+                file: rest[0] as File,
+            };
+            onProgress = rest[1] as (progress: UploadProgress) => void;
+        }
+
+        const teamId = params.teamId;
+        const file = params.file;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        if (typeof file === 'undefined') {
+            throw new AppwriteException('Missing required parameter: "file"');
+        }
+        const apiPath = '/avatars/teams/{teamId}/photo'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        if (typeof file !== 'undefined') {
+            apiPayload['file'] = file;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'multipart/form-data',
+            accept: 'application/json',
+        };
+
+        return this.client.chunkedUpload(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload,
+            onProgress,
+        );
+    }
+
+    /**
+     * Delete the photo of a team and store the built-in static placeholder in its place. The placeholder is the team's photo from then on, so it takes priority over the initials of the team name until a new photo is uploaded with avatars.updateTeamPhoto.
+     *
+     * @param {string} params.teamId - Team ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     */
+    deleteTeamPhoto(params: { teamId: string }): Promise<{}>;
+    /**
+     * Delete the photo of a team and store the built-in static placeholder in its place. The placeholder is the team's photo from then on, so it takes priority over the initials of the team name until a new photo is uploaded with avatars.updateTeamPhoto.
+     *
+     * @param {string} teamId - Team ID.
+     * @throws {AppwriteException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteTeamPhoto(teamId: string): Promise<{}>;
+    deleteTeamPhoto(paramsOrFirst: { teamId: string } | string): Promise<{}> {
+        let params: { teamId: string };
+
+        if (
+            paramsOrFirst &&
+            typeof paramsOrFirst === 'object' &&
+            !Array.isArray(paramsOrFirst)
+        ) {
+            params = (paramsOrFirst || {}) as { teamId: string };
+        } else {
+            params = {
+                teamId: paramsOrFirst as string,
+            };
+        }
+
+        const teamId = params.teamId;
+
+        if (typeof teamId === 'undefined' || teamId === '') {
+            throw new AppwriteException('Missing required parameter: "teamId"');
+        }
+        const apiPath = '/avatars/teams/{teamId}/photo'.replace(
+            '{teamId}',
+            encodePath(teamId),
+        );
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'X-Appwrite-Project': this.client.config.project,
+            'content-type': 'application/json',
+            accept: 'application/json',
+        };
+
+        return this.client.call('delete', uri, apiHeaders, apiPayload);
+    }
 }
